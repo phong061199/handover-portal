@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  emasi-ban-giao:
+    build: .
+    container_name: emasi-bbbg
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./backup:/app/backup
+      - ./data:/app/data
+      - ./public:/app/public
+    ports:
+      - "8080:3000"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel run --token eyJhIjoiYWQyYzlhMWUyNzE2NmJkNzlhMTdiYWNlZGZmYzk5YzYiLCJ0IjoiOWFjNGEyMjQtZGJhMS00NDdmLTlmMDYtM2Y0Mzk5MWMzMjgwIiwicyI6Ik5EaGhOamhsTmpZdE5ESTVNUzAwWWpWa0xUZzFZekl0T1RRM01qQTBaR0kxT1RCbVlqWXdOR1F5WVRRdE5XRmlNeTAwWWpVMUxUbGpOelF0WkdVMk9HWm1PRGd5WW1GbCJ9

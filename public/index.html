@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMASI – Biên bản bàn giao thiết bị</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2937;--pri:#4f86e8;--soft:#e3ecfd;--line:#d9e2f1}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eaf1fd,#f5f0fb 55%,#edf8f2);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);min-height:100vh}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:100%;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+.bar img{height:38px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{border:0;background:none;padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer;color:#475569}
+nav button.on{background:var(--soft);color:#2a5cc0;font-weight:600}
+main{max-width:100%;margin:22px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(79,134,232,.08)}
+.tab{display:none}.tab.on{display:block}
+#f>.card{max-width:880px;margin:0 auto}
+#i>.card{max-width:1000px;margin:0 auto}
+.paper .vv{display:inline-block;min-height:1.2em;text-align:left}
+td .vv{display:block;width:100%}
+h2{margin:0 0 4px;font-size:20px}.sub{color:#64748b;margin:0 0 16px;font-size:13px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:500;cursor:pointer;background:var(--pri);color:#fff}
+.btn.g{background:var(--soft);color:#2a5cc0}
+.btn:disabled{opacity:.6;cursor:wait}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+label{display:block;font-size:13px;color:#475569;margin:12px 0 4px}
+.in{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fafcff}
+/* giấy biên bản: đen trắng */
+.paper{background:#fff;color:#000;font:13px/1.45 Arial,Helvetica,sans-serif;border:1px solid #cfd8e6;border-radius:6px;padding:22px 26px;width:100%;max-width:794px;margin:0 auto}
+.ph{display:flex;justify-content:space-between;align-items:flex-start}
+.ph img{height:52px}
+.paper h3{text-align:center;margin:8px 0 2px;font-size:14px}
+.paper .en{text-align:center;font-weight:700;margin:0 0 8px}
+.r{display:flex;gap:8px;align-items:baseline;margin:5px 0;flex-wrap:wrap}
+.r .ln{flex:1;min-width:90px}
+.ln{border:0;border-bottom:1px dotted #000;background:transparent;font:inherit;color:#000;padding:1px 3px;outline:0;border-radius:0}
+.ln:focus{background:#eef4ff}
+.sec{font-weight:700;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{border:1.5px solid #000;padding:2px 3px;text-align:center;vertical-align:middle}
+td .ln{width:100%;border:0;text-align:left}
+.terms{text-align:justify;font-size:12px;margin:8px 0}
+.sg{display:flex;text-align:center;margin-top:8px}
+.sg>div{flex:1}
+.sg i{display:block;font-weight:400}
+.sgb{height:100px;display:flex;align-items:center;justify-content:center}
+.sgb img{max-height:96px;max-width:90%}
+canvas{width:260px;max-width:100%;height:100px;border:1px dashed #9aa9c4;border-radius:6px;touch-action:none;background:#fff}
+.ret td{text-align:left;height:26px}
+.cap .np{display:none!important}.cap canvas{border:0}
+.paper .np.btn{padding:3px 10px;font-size:12px}
+.tb{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tb .in{flex:1;min-width:200px}
+.list{width:100%;font-size:14px}
+.list th,.list td{border:0;border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+.list th{background:#f3f7fe;font-weight:600;color:#475569;white-space:nowrap}
+.list a{color:#2a5cc0;text-decoration:none}
+.list-wrap{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#243b6b;color:#fff;padding:11px 20px;border-radius:12px;display:none;z-index:9;max-width:90%}
+@media(max-width:600px){.paper{padding:14px}.sg{flex-direction:column;gap:12px}}
+.paper:not(.rm) .rz,.rm .hd,.rm .rzn{display:none}
+.adm,.staff{display:none}.isadm .adm,.isadm .staff{display:inline-block}.isstaff .staff{display:inline-block}
+.banner{display:none;background:#fff6dd;border:1px solid #f3dfa0;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+textarea.in{min-height:130px;font:12px/1.4 monospace}
+</style></head>
+<body>
+<header><div class="bar"><img src="data:image/png;base64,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" alt="EMASI">
+<nav><button class="on" data-t="f">Lập biên bản</button><button class="staff" data-t="l">Kiểm kê</button><button class="staff" data-t="i">Nhập dữ liệu cũ</button><button class="staff	" data-t="it">Thông tin IT</button><button class="adm" data-t="s">Cài đặt</button><button class="staff" id="dbl" type="button">Quản lý dữ liệu</button><button id="lg" type="button" style="font-size:12px;color:#94a3b8">Admin</button></nav></div></header>
+<main>
+
+<section id="f" class="tab on"><div class="card">
+<h2>Biên bản bàn giao thiết bị</h2><p class="sub">Điền thông tin, người nhận ký trực tiếp bên dưới rồi bấm Lưu. File PDF sẽ được lưu lên OneDrive.</p>
+<div class="banner" id="rb"></div>
+<div class="paper" id="paper">
+<div class="ph"><img src="data:image/png;base64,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" alt=""></div>
+<h3>BIÊN BẢN BÀN GIAO THIẾT BỊ</h3><div class="en">ASSET HAND OVER FORM</div>
+<div class="r" style="justify-content:flex-end">Ngày/tháng/năm/Date: <input class="ln" id="date" style="width:110px;flex:none;text-align:center"></div>
+<div class="sec" style="display:flex;justify-content:space-between">
+    <span>BÊN GIAO – DELIVERED BY:</span>
+    <span class="np" style="font-weight:normal;font-size:12px;color:#2a5cc0">IT thao tác: <select id="form_it" class="ln" style="color:#2a5cc0;font-weight:bold;cursor:pointer"></select></span>
+</div>
+<div class="r">Họ tên | Full name: <input class="ln" id="gn"></div>
+<div class="r">Chức vụ | Position: <b>IT.</b> &nbsp;&nbsp;&nbsp; Phòng ban | Department: <b>IT.</b></div>
+<div class="r">Được ủy quyền bàn giao thiết bị của công ty: <b>EMASI NAM LONG.</b></div>
+<div class="sec">BÊN NHẬN – RECEIVED BY:</div>
+<div class="r">Họ tên | Full name: <input class="ln" id="rn" autocomplete="off"></div>
+<div class="r">Chức vụ | Position: <input class="ln" id="pos"> Phòng ban | Department: <input class="ln" id="dep"></div>
+<div class="r">Đơn vị: <input class="ln" id="unit"></div>
+<div>Công ty đã tiến hành bàn giao cho nhân viên các thiết bị như sau:<br>The assets delivered are as below:</div>
+<table id="t"><thead><tr><th style="width:34px">TT<br>No</th><th>Thiết bị<br>Asset</th><th>Mã nhận diện<br>Serial No</th><th>Mẫu<br>Model</th><th style="width:60px">Số lượng<br>Quantity</th><th>Tình trạng<br>Conditions</th><th class="np" style="width:28px;border:0"></th></tr></thead><tbody></tbody></table>
+<button class="btn g np" id="add" type="button">+ Thêm dòng</button>
+<p class="terms">Bằng cách ký vào biên bản này, nhân viên xác nhận đã nhận đầy đủ các thiết bị được liệt kê trên đây và hiểu rõ rằng thiết bị này thuộc quyền sở hữu của công ty và nhân viên chỉ được sử dụng thiết bị cho mục đích công việc. Nhân viên cam kết thực hiện trách nhiệm bảo vệ thiết bị và chấp nhận bồi thường theo đúng chính sách của công ty trong trường hợp thiết bị bị hư hỏng hoặc mất.<br>
+By the signature below the Employee acknowledges that he/she has received the above mentioned asset(s) and understands that the asset(s) belong(s) to the Company and remain(s) under the Employee's possession for carrying out assigned tasks only. The Employee assures to take care of the asset(s) to the best possible extend, and agree to reimburse in case of damages/loss in line with the Company's policy.</p>
+<div class="sg">
+<div><b>IT PHỤ TRÁCH BÀN GIAO</b><i>AUTHORIZED</i><div class="sgb"><img id="gsig" alt=""></div><b id="gname"></b></div>
+<div><b>NHÂN VIÊN MƯỢN</b><i>THE EMPLOYEE</i><div class="sgb"><canvas id="pad" class="hd"></canvas><img id="esig" class="rz" alt="" style="max-height:96px"></div><button class="btn g np hd" id="clr" type="button">Xóa chữ ký</button><div><b id="rname"></b></div></div>
+</div>
+<table class="ret" style="margin-top:14px"><tr><td style="width:120px"><b>RETURN DATE:</b></td><td colspan="2">Ngày/tháng/năm/Date: <span class="rz"><input class="ln" id="rdate" style="width:110px;text-align:center"></span><span class="rzn">…………./…………./………………</span></td></tr>
+<tr><td></td><td style="text-align:center;height:60px"><b>IT PHỤ TRÁCH NHẬN -</b> <i>RECEIVER</i><div class="sgb rz"><img id="rsig" alt=""></div><b id="rname_it" class="rz"></b></td><td style="text-align:center"><b>NHÂN VIÊN TRẢ  -</b> <i>RETURNEE</i><div class="sgb rz"><canvas id="pad2"></canvas></div><button class="btn g np rz" id="clr2" type="button">Xóa chữ ký</button><div><b id="rname_ret" class="rz"></b></div></td></tr>
+<tr><td><b>NOTE:</b></td><td colspan="2"><span class="rz"><input class="ln" id="note" style="width:100%"></span></td></tr></table>
+</div>
+<div class="acts"><button class="btn g" id="rst" type="button">Làm lại</button><button class="btn" id="save" type="button">Lưu biên bản</button></div>
+</div></section>
+
+<section id="l" class="tab"><div class="card">
+<h2>Kiểm kê biên bản đã bàn giao</h2><p class="sub" id="lsub"></p>
+<div class="tb"><input class="in" id="q" placeholder="Tìm theo tên, thiết bị, serial, đơn vị…"><button class="btn g" id="rl" type="button">Tải lại</button></div>
+<div class="sub" id="lcnt" style="margin:0 0 8px;font-weight:600;color:#2a5cc0"></div>
+<div class="list-wrap"><table class="list"><thead><tr><th>STT</th><th>Ngày</th><th>Họ tên</th><th>Chức vụ</th><th>Phòng ban</th><th>Đơn vị</th><th>Thiết bị</th><th>Serial</th><th>Model</th><th>SL</th><th>Tình trạng</th><th>Ngày trả</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody id="lb"></tbody></table></div>
+</div></section>
+
+<section id="it" class="tab"><div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0">Thông tin nhân viên IT</h2>
+    <select class="in" id="it_sel" style="width:auto;flex:none;font-weight:600;padding:6px 10px;background:#f3f7fe;border-color:#4f86e8"></select>
+</div>
+<p class="sub">Quản lý danh sách IT. Người được chọn ở đây (hoặc ở ngoài form) sẽ là người mặc định thực hiện Lập biên bản và Nhận thu hồi.</p>
+<label>Họ tên nhân viên phụ trách</label><input class="in" id="sn">
+<label>Chữ ký (Ký trực tiếp hoặc chọn file ảnh)</label>
+<div class="sgb" style="justify-content:flex-start; margin-bottom:10px; height:auto">
+  <canvas id="pad_staff"></canvas>
+  <div style="margin-left: 10px; display:flex; flex-direction:column; gap:8px; justify-content:center">
+  <button class="btn np" id="clr_staff" type="button" style="padding:6px 10px;font-size:12px;background:#fee2e2;color:#b91c1c">Xóa chữ ký</button>
+    <input type="file" id="sf" accept="image/*" style="font-size:12px; max-width:180px">
+  </div>
+</div>
+<img id="sp" style="max-height:80px;display:none;border:1px solid var(--line);border-radius:8px;background:#fff">
+<div class="acts">
+    <button class="btn" id="del_it" type="button" style="background:#fee2e2;color:#b91c1c;display:none;margin-right:auto">Xóa IT này</button>
+    <button class="btn" id="ss_it" type="button">Lưu thông tin</button>
+</div>
+</div></section>
+
+<section id="s" class="tab"><div class="card">
+<h2>Cài đặt hệ thống</h2><p class="sub">Lưu trên trình duyệt này. Bấm “Tải config.json” rồi đặt cạnh file HTML trên server để mọi máy dùng chung.</p>
+<p class="sub">Webhook n8n, Gemini key, mật khẩu Admin/Nhân viên và JSONBin key nay được cấu hình ở phía server (file <b>.env</b>), không còn nhập hay lưu trên trình duyệt.</p>
+<div class="acts"><button class="btn g" id="dc" type="button">Tải config.json</button><button class="btn" id="ss" type="button">Lưu cài đặt</button></div>
+</div></section>
+
+<section id="i" class="tab"><div class="card">
+<h2>Nhập dữ liệu biên bản cũ</h2><p class="sub">Mỗi dòng là 1 thiết bị; các dòng cùng Ngày + Họ tên được gộp thành 1 biên bản (dòng thiếu Họ tên thì thuộc biên bản ngay trên). Dán bảng từ Excel/CSV hoặc chọn file, xem lại rồi bấm Nhập.</p>
+<div class="tb"><input type="file" id="cf" accept=".csv,.tsv,.txt"><button class="btn g" id="tpl" type="button">Tải file mẫu</button></div>
+<div class="tb"><input type="file" id="aif" accept="image/*"><select class="in" id="ai_model" style="width:auto;flex:none">
+  <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+  <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+  <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-lite</option>
+  <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+  <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+  <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+</select><button class="btn" id="aib" type="button">✨ Quét AI</button><span class="sub" id="aist" style="margin:0"></span></div>
+<p class="sub" style="margin-top:-6px">Đọc hiểu cả chữ viết tay và bảng bị lệch cột, chính xác hơn nhiều so với OCR thường. Cần Gemini API key (điền ở Cài đặt), quét thẳng từ trình duyệt, không qua máy chủ trung gian.</p>
+<div class="tb"><input type="file" id="ocrf" accept="image/*"><button class="btn g" id="ocrb" type="button">Quét OCR thường (Tesseract)</button><span class="sub" id="ocrst" style="margin:0"></span></div>
+<p class="sub" style="margin-top:-6px">Không cần API key nhưng đoán bằng regex nên hay sai với chữ viết tay hoặc bảng lệch cột. Dùng khi chưa có Gemini API key.</p>
+<textarea class="in" id="ct" placeholder="Ngày;Họ tên;Chức vụ;Phòng ban;Đơn vị;Thiết bị;Serial;Model;SL;Tình trạng;Ngày trả;Ghi chú"></textarea>
+<div class="sub" id="cs" style="margin:8px 0"></div>
+<div class="list-wrap"><table class="list"><thead><tr><th>Ngày</th><th>Họ tên</th><th>Chức vụ</th><th>Phòng ban</th><th>Đơn vị</th><th>Thiết bị</th><th>Serial</th><th>Model</th><th>SL</th><th>Tình trạng</th><th>Ngày trả</th><th>Ghi chú</th></tr></thead><tbody id="cb"></tbody></table></div>
+<div class="acts"><button class="btn" id="ci" type="button">Nhập vào hệ thống</button></div>
+</div></section>
+</main>
+<div id="toast"></div>
+<div id="vw_modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;overflow:auto;padding:20px 12px">
+  <div style="max-width:830px;margin:0 auto">
+    <div class="acts" style="margin:0 0 10px;align-items:center"><span id="vw_pdf"></span><button class="btn" id="vw_x" type="button">Đóng</button></div>
+    <div class="paper" id="vw_paper"></div>
+  </div>
+</div>
+<div id="pw_modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:99;align-items:center;justify-content:center">
+  <div class="card" style="width:320px;max-width:90%;margin-bottom:100px">
+    <h3 style="margin-top:0">Đăng nhập</h3>
+    <input type="password" id="pw_in" class="in" placeholder="Nhập mật khẩu..." style="margin:10px 0">
+    <div class="acts">
+      <button class="btn g" id="pw_c" type="button">Hủy</button>
+      <button class="btn" id="pw_s" type="button">Xác nhận</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const G=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const dl=(b,f)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.click();URL.revokeObjectURL(a.href)};
+const toast=(m,ms=4000)=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms)};
+const p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
+let CFG={},KEY='',ret=null,rows=[],view=[],recs=[],sigBank={};
+const sigKey=(d,r)=>((d||'')+'|'+(r||'')).trim().toLowerCase().replace(/\s+/g,' ');
+try{KEY=sessionStorage.getItem('k')||''}catch(e){}
+
+/* điều hướng + quyền */
+function go(t){document.querySelectorAll('nav button[data-t],.tab').forEach(e=>e.classList.remove('on'));$('nav [data-t='+t+']').classList.add('on');$('#'+t).classList.add('on');if(t==='l')loadList()}
+document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+const isAdm=()=>document.body.classList.contains('isadm');
+const isStaff=()=>document.body.classList.contains('isstaff');
+function setRole(role){
+  document.body.classList.toggle('isadm',role==='admin');
+  document.body.classList.toggle('isstaff',role==='staff');
+  $('#lg').textContent=role?'Đăng xuất':'Admin';
+}
+/* Gọi bảng nhập mật khẩu có dấu sao */
+const askPassword = () => new Promise(res => {
+  const m=$('#pw_modal'), i=$('#pw_in');
+  m.style.display='flex'; i.value=''; i.focus();
+  const close = v => { m.style.display='none'; res(v); };
+  $('#pw_s').onclick = () => close(i.value);
+  $('#pw_c').onclick = () => close(null);
+  i.onkeydown = e => { if(e.key==='Enter') close(i.value); };
+});
+
+$('#dbl').onclick=()=>{if(isAdm()||isStaff())location.href='/db.html'};
+$('#lg').onclick=async()=>{
+  if(isAdm()||isStaff()){KEY='';try{sessionStorage.removeItem('k');sessionStorage.removeItem('role')}catch(e){};setRole(null);resetForm();go('f');return}
+  const k = await askPassword();
+  if(!k) return;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})});
+    if(r.status===429)return toast('Nhập sai quá nhiều lần, thử lại sau ít phút',5000);
+    if(!r.ok)return toast('Sai mật khẩu');
+    const {role}=await r.json();
+    KEY=k;try{sessionStorage.setItem('k',k);sessionStorage.setItem('role',role)}catch(e){};
+    setRole(role);
+    toast(role==='admin'?'Đã đăng nhập admin':'Đã đăng nhập – chỉ xem Kiểm kê và Nhập dữ liệu cũ',5000);
+  }catch(e){toast('Không kết nối được máy chủ')}
+};
+/* bảng thiết bị */
+const tb=$('#t tbody');
+function addRow(d={}){
+  const n=tb.rows.length+1,tr=tb.insertRow(),v={a:d.asset,s:d.serial,m:d.model,q:d.qty||'1',c:d.cond};
+  tr.innerHTML='<td><b>'+n+'</b></td>'+['a','s','m','q','c'].map(k=>'<td><input class="ln" data-k="'+k+'" value="'+esc(v[k])+'"'+(k==='q'?' style="text-align:center"':'')+'></td>').join('')+'<td class="np" style="border:0"><button class="btn g np" type="button" style="padding:0 7px">×</button></td>';
+  tr.querySelector('button').onclick=()=>{if(tb.rows.length>1){tr.remove();[...tb.rows].forEach((r,i)=>r.cells[0].innerHTML='<b>'+(i+1)+'</b>')}};
+}
+for(let i=0;i<4;i++)addRow();
+$('#add').onclick=()=>addRow();
+
+/* chữ ký tay */
+function pad(cv){
+  const cx=cv.getContext('2d');let dr=false,has=false;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{dr=true;cv.setPointerCapture(e.pointerId);cx.beginPath();cx.moveTo(...pt(e))};
+  cv.onpointermove=e=>{if(!dr)return;cx.lineTo(...pt(e));cx.stroke();has=true};
+  cv.onpointerup=cv.onpointercancel=()=>dr=false;
+  return{init(){cv.width=(cv.offsetWidth||260)*2;cv.height=(cv.offsetHeight||100)*2;cx.setTransform(2,0,0,2,0,0);cx.lineWidth=2;cx.lineCap=cx.lineJoin='round';cx.strokeStyle='#000';has=false},
+    clear(){cx.clearRect(0,0,cv.width,cv.height);has=false},data(){return has?cv.toDataURL('image/png'):''},
+    note(t){cx.save();cx.fillStyle='#94a3b8';cx.font='italic 13px "Be Vietnam Pro",Arial,sans-serif';cx.textAlign='center';cx.fillText(t,cv.offsetWidth/2,cv.offsetHeight/2+4);cx.restore();has=true},
+    stamp(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const cw=cv.offsetWidth,ch=cv.offsetHeight,k=Math.min(cw*.9/im.width,ch*.85/im.height,1),w=im.width*k,h=im.height*k;cx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);has=true;res()};im.onerror=()=>res();im.src=url})},
+    get has(){return has}};
+}
+const pd=pad($('#pad')),pd2=pad($('#pad2')),pd_staff=pad($('#pad_staff'));
+pd.init(); pd_staff.init();
+$('#clr').onclick=()=>pd.clear();
+$('#clr2').onclick=()=>pd2.clear();
+$('#clr_staff').onclick=()=>{ 
+  pd_staff.clear(); 
+  if(CFG.itList && CFG.itList[CFG.activeIt]) {
+     CFG.itList[CFG.activeIt].sig = ''; // Xóa tận gốc dữ liệu chữ ký của nhân viên này
+  }
+  CFG.staffSig=''; 
+  if($('#sf')) $('#sf').value=''; 
+  S('cfg', JSON.stringify(CFG)); // Ép lưu vào trình duyệt ngay
+  if(typeof syncDB === 'function') syncDB(); // Bắn lệnh xóa đồng bộ lên JSONBin
+  applyCfg(); // Cập nhật lại form (hình chữ ký cũ sẽ tự động biến mất)
+};
+$('#rn').oninput=e=>{ $('#rname').textContent=e.target.value; if($('#rname_ret')) $('#rname_ret').textContent=e.target.value; };
+
+/* cấu hình */
+const setImg=(el,src)=>{if(el){el.src=src||'';el.style.display=src?'':'none'}};
+function applyCfg(){
+  if(!CFG.itList || !CFG.itList.length){
+     CFG.itList = [];
+     if(CFG.staffName) CFG.itList.push({name: CFG.staffName, sig: CFG.staffSig||''});
+     else CFG.itList.push({name: 'Trương Quốc Phong', sig: ''});
+  }
+  if(typeof CFG.activeIt !== 'number' || CFG.activeIt >= CFG.itList.length) CFG.activeIt = 0;
+
+  const it = CFG.itList[CFG.activeIt];
+  const n = it.name;
+  const s = it.sig;
+
+  if($('#it_sel')){
+     $('#it_sel').innerHTML = CFG.itList.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+'</option>').join('') + '<option value="new" style="color:#2a5cc0;font-weight:bold">+ Thêm IT mới...</option>';
+     $('#it_sel').value = CFG.activeIt;
+     $('#sn').value = n;
+     setImg($('#sp'), s);
+     if(CFG.itList.length > 1) $('#del_it').style.display = 'inline-block';
+     else $('#del_it').style.display = 'none';
+  }
+  if($('#form_it')){
+     $('#form_it').innerHTML = CFG.itList.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+'</option>').join('');
+     $('#form_it').value = CFG.activeIt;
+  }
+
+  
+  if(!ret) {
+    if($('#gn')) $('#gn').value=n;
+    if($('#gname')) $('#gname').textContent=n;
+    setImg($('#gsig'), s);
+  }
+  if($('#rname_it')) $('#rname_it').textContent=n;
+  setImg($('#rsig'), s);
+}
+
+// Khai báo Database riêng
+
+// Hàm tự động đẩy dữ liệu lên Database
+async function syncDB() {
+  fetch('/api/cfg', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-key': KEY },
+    body: JSON.stringify(CFG)
+  }).catch(e => console.log('Lỗi đồng bộ:', e));
+}
+
+// Hàm tải dữ liệu chung cho tất cả các máy
+async function loadCfg(){
+  try {
+    const r = await fetch('/api/cfg');
+    if(!r.ok) throw 0;
+    const data = await r.json();
+    CFG = data.record || {}; // Tự động load toàn bộ cài đặt & danh sách IT
+  } catch(e) {
+    try{ CFG = JSON.parse(G('cfg')||'{}'); } catch(_){ CFG = {}; }
+  }
+  
+  // Ràng buộc nếu chưa có dữ liệu nào
+  if(!CFG.itList || CFG.itList.length === 0){
+     CFG.itList = [{name: 'Chưa có dữ liệu, vui lòng thêm IT', sig: ''}];
+     CFG.activeIt = 0;
+  }
+  applyCfg();
+}
+
+if($('#it_sel')) $('#it_sel').onchange=e=>{
+   if(e.target.value === 'new') {
+      CFG.itList.push({name: 'IT mới (Chưa đặt tên)', sig: ''});
+      CFG.activeIt = CFG.itList.length - 1;
+      applyCfg();
+      if(typeof pd_staff !== 'undefined') pd_staff.clear();
+      $('#sn').focus();$('#sn').select();
+   } else {
+      CFG.activeIt = parseInt(e.target.value);
+      if(typeof pd_staff !== 'undefined') pd_staff.clear();
+      applyCfg();
+   }
+};
+
+if($('#form_it')) $('#form_it').onchange=e=>{
+   CFG.activeIt = parseInt(e.target.value);
+   if(typeof pd_staff !== 'undefined') pd_staff.clear();
+   applyCfg();
+};
+
+if($('#del_it')) $('#del_it').onclick=()=>{
+   if(!confirm('Xóa nhân viên IT này khỏi danh sách?')) return;
+   CFG.itList.splice(CFG.activeIt, 1);
+   CFG.activeIt = 0;
+   if(typeof pd_staff !== 'undefined') pd_staff.clear();
+   S('cfg',JSON.stringify(CFG));
+   syncDB();
+   applyCfg();
+};
+
+if($('#sf')) $('#sf').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image;im.onload=()=>{
+    const k=Math.min(1,400/im.width),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    if(typeof pd_staff !== 'undefined') pd_staff.clear();
+    if(CFG.itList && CFG.itList[CFG.activeIt]) {
+        CFG.itList[CFG.activeIt].sig = c.toDataURL('image/png');
+        CFG.staffSig = CFG.itList[CFG.activeIt].sig;
+    }
+    S('cfg',JSON.stringify(CFG));
+    syncDB();
+    applyCfg();
+  };
+  im.src=URL.createObjectURL(f);
+};
+
+const readSet=()=>{
+  if($('#sn') && CFG.itList && CFG.itList[CFG.activeIt]) {
+     CFG.itList[CFG.activeIt].name = $('#sn').value.trim();
+     if(typeof pd_staff !== 'undefined' && pd_staff.has) { 
+        CFG.itList[CFG.activeIt].sig = pd_staff.data(); 
+        pd_staff.clear(); 
+        if($('#sf')) $('#sf').value=''; 
+     }
+     CFG.staffName = CFG.itList[CFG.activeIt].name;
+     CFG.staffSig = CFG.itList[CFG.activeIt].sig;
+  }
+  S('cfg',JSON.stringify(CFG));
+  syncDB();
+  applyCfg();
+};
+
+if($('#ss')) $('#ss').onclick=()=>{readSet();toast('Đã lưu cài đặt')};
+if($('#ss_it')) $('#ss_it').onclick=()=>{readSet();toast('Đã lưu thông tin IT')};
+if($('#dc')) $('#dc').onclick=()=>{readSet();dl(new Blob([JSON.stringify(CFG)],{type:'application/json'}),'config.json')};
+
+/* form */
+$('#date').value=today();
+function resetForm(){
+  ret=null;$('#paper').classList.remove('rm');$('#rb').style.display='none';
+  ['rn','pos','dep','unit','rdate','note'].forEach(i=>$('#'+i).value='');
+  $('#rname').textContent='';
+  if($('#rname_ret')) $('#rname_ret').textContent='';
+  $('#date').value=today();
+  tb.innerHTML='';for(let i=0;i<4;i++)addRow();pd.clear();pd2.clear();
+  if($('#esig')) setImg($('#esig'), '');
+  applyCfg(); 
+}
+$('#rst').onclick=resetForm;
+
+// Biên bản nhập cũ có thể lưu devices dạng chuỗi (không phải mảng) – gom về mảng để phiếu trả hiện được thiết bị
+const devList=r=>Array.isArray(r.devices)&&r.devices.length?r.devices:(typeof r.devices==='string'&&r.devices.trim()?[{asset:r.devices.trim()}]:[]);
+function startReturn(r){
+  resetForm();ret=r;$('#paper').classList.add('rm');
+  $('#rb').style.display='block';
+  $('#rb').innerHTML='Đang lập phiếu <b>TRẢ</b> thiết bị của: <b>'+esc(r.receiver)+'</b> <button class="btn g" id="cr" type="button" style="padding:2px 10px;font-size:12px">Hủy</button>';
+  $('#cr').onclick=()=>{resetForm();go('l')};
+  
+  [['rn','receiver'],['pos','position'],['dep','department'],['unit','unit']].forEach(([a,b])=>$('#'+a).value=r[b]||'');
+  $('#date').value=r.date||'';$('#rdate').value=today();
+  
+  $('#rname').textContent = r.receiver || '';
+  if($('#rname_ret')) $('#rname_ret').textContent = r.receiver || '';
+  
+  // Phục hồi và giữ nguyên tên + chữ ký của IT cũ đã lập BB
+  $('#gn').value = r.deliveredBy || '';
+  $('#gname').textContent = r.deliveredBy || '';
+  setImg($('#gsig'), r.sigG || '');
+  if($('#esig')) setImg($('#esig'), r.sigR || ''); // Phục hồi luôn ảnh chữ ký người mượn cũ
+  
+  // Dùng thông tin của IT hiện tại (đang thu hồi) gắn vào ô người nhận bên dưới
+  const activeIt = CFG.itList && CFG.itList[CFG.activeIt] ? CFG.itList[CFG.activeIt] : {sig:''};
+  setImg($('#rsig'), activeIt.sig || ''); 
+  if($('#rname_it')) $('#rname_it').textContent = activeIt.name || '';
+  
+  tb.innerHTML='';
+  const dvl=devList(r);(dvl.length?dvl:[{}]).forEach(d=>addRow(d));
+  go('f'); 
+  pd2.init(); 
+}
+
+async function post(o){
+  const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json','x-key':KEY},body:JSON.stringify(o)});
+  if(r.status===401)throw new Error('Cần đăng nhập (nút Admin) để lưu biên bản');
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||('Máy chủ trả về '+r.status))}
+  return r.json();
+}
+const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+const local=()=>{try{return JSON.parse(G('list')||'[]')}catch(e){return[]}};
+
+async function capturePdf(){
+  window.scrollTo(0,0);
+  const c0=await html2canvas($('#paper'),{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,windowWidth:900,onclone:(d,el)=>{el.classList.add('cap');el.style.cssText+=';width:794px;max-width:none;margin:0;border:0;border-radius:0'}});
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  let W=198,H=c0.height*W/c0.width;if(H>285){H=285;W=c0.width*H/c0.height}
+  pdf.addImage(c0.toDataURL('image/jpeg',.95),'JPEG',(210-W)/2,6,W,H);
+  return pdf.output('blob');
+}
+
+async function fillPaperFromRecord(r){
+  $('#paper').classList.remove('rm');
+  $('#date').value=r.date||'';
+  $('#gn').value=r.deliveredBy||'';$('#gname').textContent=$('#gn').value;
+  $('#rn').value=r.receiver||'';$('#rname').textContent=r.receiver||'';
+  $('#pos').value=r.position||'';$('#dep').value=r.department||'';$('#unit').value=r.unit||'';
+  tb.innerHTML='';(Array.isArray(r.devices)&&r.devices.length?r.devices:[{}]).forEach(d=>addRow(d));
+  pd.clear();pd2.clear();
+  setImg($('#gsig'), r.sigG || '');
+  const sig=sigBank[sigKey(r.date,r.receiver)];
+  if(sig)await pd.stamp(sig);else pd.note('Đã ký trên biên bản giấy gốc');
+  return!!sig;
+}
+
+$('#save').onclick=async()=>{
+  const v=i=>$('#'+i).value.trim();
+  const devs=[...tb.rows].map(r=>{const g=k=>r.querySelector('[data-k='+k+']').value.trim();return{asset:g('a'),serial:g('s'),model:g('m'),qty:g('q'),cond:g('c')}}).filter(d=>d.asset||d.serial||d.model);
+  if(!v('rn'))return toast('Vui lòng nhập họ tên người nhận');
+  if(!devs.length)return toast('Vui lòng nhập ít nhất 1 thiết bị');
+  if(!(ret?pd2:pd).has)return toast(ret?'Người trả chưa ký tên':'Người nhận chưa ký tên');
+  const activeIt = CFG.itList && CFG.itList[CFG.activeIt] ? CFG.itList[CFG.activeIt] : {sig:''};
+  if(!activeIt.sig)toast('Chưa có chữ ký nhân viên phụ trách (vào tab Thông tin IT để thêm)',5000);
+  
+  const n=new Date();
+  // Lấy ngày từ ô nhập Biên bản thay vì ngày của máy tính (xóa dấu / để làm tên file)
+  const formDate = v('date').replace(/\D/g, ''); 
+  const ts = (formDate || (p2(n.getDate())+p2(n.getMonth()+1)+n.getFullYear())) + '_' + p2(n.getHours()) + p2(n.getMinutes());
+  const dev=(devs[0].asset||'').trim(); // Đã sửa: Xóa phần Model khỏi tên file
+  const fn=('ENL_'+v('rn')+'_'+dev+(ret?'_TRẢ_':'_')+ts).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ');
+  let blob;
+  try{blob=await capturePdf()}catch(e){toast('Không tạo được PDF: '+e.message)}
+  if(!blob){btn.disabled=false;btn.textContent='Lưu biên bản';return}
+  
+  // Dữ liệu mới đã tự động lưu thêm sigG (chữ ký người LẬP BIÊN BẢN)
+  const rec={
+    type:ret?'return':'handover', fileName:fn+'.pdf', refFile:ret?ret.fileName:'', 
+    date:v('date'), returnDate:ret?v('rdate'):'', note:ret?v('note'):'', 
+    deliveredBy:v('gn'), receiver:v('rn'), position:v('pos'), department:v('dep'), unit:v('unit'), devices:devs, createdAt:n.toISOString(), 
+    sigG: ret ? (ret.sigG || '') : activeIt.sig, 
+    sigR: ret ? (ret.sigR || '') : pd.data(), 
+    sigReturn: ret ? pd2.data() : ''
+  };
+  
+  try{
+    const j=await post({...rec,pdfBase64:await b64(blob)});
+    if(j.forwarded)toast('Đã lưu và gửi lên SharePoint: '+rec.fileName,6000);
+    else{dl(blob,rec.fileName);toast('Đã lưu biên bản. Chưa cấu hình Power Automate nên PDF được tải về máy',7000)}
+    const was=!!ret;resetForm();if(was)go('l');
+  }catch(e){toast('Lưu thất bại: '+e.message,6000)}
+  btn.disabled=false;btn.textContent='Lưu biên bản';
+};
+
+/* xem biên bản (chỉ đọc) */
+const pdfBtn=u=>u?'<a class="btn g" style="text-decoration:none;display:inline-block;margin-right:8px" href="'+esc(u)+'" target="_blank" rel="noopener">Mở PDF gốc</a>':'';
+function viewRec(r){
+  if(!r)return;
+  const dv=Array.isArray(r.devices)&&r.devices.length?r.devices:(typeof r.devices==='string'&&r.devices?[{asset:r.devices}]:[]);
+  const img=src=>src?'<img src="'+esc(src)+'" alt="">':'';
+  const v=(t,st)=>'<span class="ln vv"'+(st?' style="'+st+'"':'')+'>'+esc(t)+'</span>';
+  const logo=document.querySelector('#paper .ph img'),terms=document.querySelector('#paper .terms');
+  const noSig=r.type==='import'&&!r.sigR?'<i style="font-size:12px;color:#64748b">Đã ký trên biên bản giấy gốc</i>':'';
+  const rows=(dv.length?dv:[{}]).map((x,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+v(x.asset)+'</td><td>'+v(x.serial)+'</td><td>'+v(x.model)+'</td><td>'+v(x.qty||'1','text-align:center')+'</td><td>'+v(x.cond)+'</td></tr>').join('');
+  const ret='<table class="ret" style="margin-top:14px"><tr><td style="width:120px"><b>RETURN DATE:</b></td><td colspan="2">Ngày/tháng/năm/Date: '
+    +(r.returnDate?v(r.returnDate,'width:110px;flex:none;text-align:center'):'…………./…………./………………')+'</td></tr>'
+    +'<tr><td></td><td style="text-align:center;height:60px"><b>IT PHỤ TRÁCH NHẬN -</b> <i>RECEIVER</i><div class="sgb"></div></td>'
+    +'<td style="text-align:center"><b>NHÂN VIÊN TRẢ -</b> <i>RETURNEE</i><div class="sgb">'+(r.returnDate?img(r.sigReturn):'')+'</div><div><b>'+(r.returnDate?esc(r.receiver):'')+'</b></div></td></tr>'
+    +'<tr><td><b>NOTE:</b></td><td colspan="2">'+(r.returnDate?v(r.note,'width:100%'):'')+'</td></tr></table>';
+  $('#vw_paper').innerHTML=
+    '<div class="ph">'+(logo?'<img src="'+logo.src+'" alt="">':'')+'</div>'
+    +'<h3>BIÊN BẢN BÀN GIAO THIẾT BỊ</h3><div class="en">ASSET HAND OVER FORM</div>'
+    +'<div class="r" style="justify-content:flex-end">Ngày/tháng/năm/Date: '+v(r.date,'width:110px;flex:none;text-align:center')+'</div>'
+    +'<div class="sec">BÊN GIAO – DELIVERED BY:</div>'
+    +'<div class="r">Họ tên | Full name: '+v(r.deliveredBy)+'</div>'
+    +'<div class="r">Chức vụ | Position: <b>IT.</b> &nbsp;&nbsp;&nbsp; Phòng ban | Department: <b>IT.</b></div>'
+    +'<div class="r">Được ủy quyền bàn giao thiết bị của công ty: <b>EMASI NAM LONG.</b></div>'
+    +'<div class="sec">BÊN NHẬN – RECEIVED BY:</div>'
+    +'<div class="r">Họ tên | Full name: '+v(r.receiver)+'</div>'
+    +'<div class="r">Chức vụ | Position: '+v(r.position)+' Phòng ban | Department: '+v(r.department)+'</div>'
+    +'<div class="r">Đơn vị: '+v(r.unit)+'</div>'
+    +'<div>Công ty đã tiến hành bàn giao cho nhân viên các thiết bị như sau:<br>The assets delivered are as below:</div>'
+    +'<table><thead><tr><th style="width:34px">TT<br>No</th><th>Thiết bị<br>Asset</th><th>Mã nhận diện<br>Serial No</th><th>Mẫu<br>Model</th><th style="width:60px">Số lượng<br>Quantity</th><th>Tình trạng<br>Conditions</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +(terms?terms.outerHTML:'')
+    +'<div class="sg"><div><b>IT PHỤ TRÁCH BÀN GIAO</b><i>AUTHORIZED</i><div class="sgb">'+img(r.sigG)+'</div><b>'+esc(r.deliveredBy)+'</b></div>'
+    +'<div><b>NHÂN VIÊN MƯỢN</b><i>THE EMPLOYEE</i><div class="sgb">'+(img(r.sigR)||noSig)+'</div><div><b>'+esc(r.receiver)+'</b></div></div></div>'
+    +ret;
+  $('#vw_pdf').innerHTML=pdfBtn(r.url);
+  $('#vw_modal').style.display='block';$('#vw_modal').scrollTop=0;
+}
+const closeView=()=>{$('#vw_modal').style.display='none'};
+$('#vw_x').onclick=closeView;
+$('#vw_modal').onclick=e=>{if(e.target===$('#vw_modal'))closeView()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeView()});
+
+/* kiểm kê */
+function draw(el,arr,act){
+  if(!arr.length){el.innerHTML='<tr><td colspan="'+(act?14:12)+'" style="color:#94a3b8;text-align:center">Chưa có dữ liệu.</td></tr>';return}
+  const btn='padding:2px 10px;font-size:12px';
+  el.innerHTML=arr.map((r,i)=>{
+    const dv=Array.isArray(r.devices)&&r.devices.length?r.devices:(typeof r.devices==='string'&&r.devices?[{asset:r.devices}]:[{}]),n=dv.length,rs=n>1?' rowspan="'+n+'"':'';
+    const fileBtn = r.url ? ` <a class="btn g" style="${btn};text-decoration:none;display:inline-block" href="${esc(r.url)}" target="_blank" rel="noopener">Mở PDF</a>` : '';
+    const viewBtn=' <button class="btn g" style="'+btn+'" data-v="'+i+'" type="button" title="Xem biên bản">Xem</button>';
+    const stLabel=r.returnDate?'<span style="color:#16a34a;font-weight:600">Đã trả</span>':'Đang giữ';
+    const retBtn=r.returnDate?'':'<button class="btn g" style="'+btn+'" data-i="'+i+'" type="button">Trả thiết bị</button>';
+    const st=act?'<div>'+stLabel+'</div><div style="display:flex;gap:6px;margin-top:4px;white-space:nowrap">'
+        + retBtn
+        + viewBtn.trim()
+        + fileBtn.trim()
+        +'<button class="btn" style="'+btn+';background:#fee2e2;color:#b91c1c" data-del="'+i+'" type="button" title="Xóa khỏi danh sách">Xóa</button></div>':'';
+    return dv.map((x,j)=>'<tr>'+(j===0
+      ?(act?'<td'+rs+' style="text-align:center">'+(i+1)+'</td>':'')+'<td'+rs+'>'+esc(r.date)+'</td><td'+rs+'><b>'+esc(r.receiver)+'</b></td><td'+rs+'>'+esc(r.position)+'</td><td'+rs+'>'+esc(r.department)+'</td><td'+rs+'>'+esc(r.unit)+'</td>':'')
+      +'<td>'+esc(x.asset)+'</td><td>'+esc(x.serial)+'</td><td>'+esc(x.model)+'</td><td style="text-align:center">'+esc(x.qty||'1')+'</td><td>'+esc(x.cond)+'</td>'
+      +(j===0?'<td'+rs+'>'+esc(r.returnDate)+'</td><td'+rs+'>'+esc(r.note)+'</td>'+(act?'<td'+rs+'>'+st+'</td>':''):'')+'</tr>').join('');
+  }).join('');
+  if(!act)return;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>startReturn(arr[+b.dataset.i]));
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>viewRec(arr[+b.dataset.v]));
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    const r=arr[+b.dataset.del];
+    if(!confirm('Xóa biên bản của '+(r.receiver||'')+' khỏi danh sách?'))return;
+    rows=rows.filter(x=>x!==r);
+    try{localStorage.setItem('list',JSON.stringify(rows))}catch(e){}
+    try{await fetch('/api/list',{method:'PUT',headers:{'Content-Type':'application/json','x-key':KEY},body:JSON.stringify({rows})})}catch(e){}
+    renderList();
+  });
+}
+
+// Hàm tải danh sách cho PC/iPad
+async function loadList(){
+  $('#lsub').textContent='Đang tải dữ liệu đồng bộ từ Cloud...';
+  try {
+    const r = await fetch('/api/list', { headers: { 'x-key': KEY } });
+    if(!r.ok) throw 0;
+    const data = await r.json();
+    rows = data.record || [];
+    try{localStorage.setItem('list', JSON.stringify(rows))}catch(e){} // Backup xuống máy
+    $('#lsub').textContent='Dữ liệu đồng bộ từ máy chủ.';
+  } catch(e) {
+    rows = local();
+    $('#lsub').textContent='Lỗi mạng, đang dùng tạm dữ liệu lưu trên máy.';
+  }
+  if(!Array.isArray(rows)) rows=rows.rows||rows.data||[];
+  renderList();
+}
+
+function renderList(){
+  while(rows && !Array.isArray(rows) && (rows.rows || rows.data || rows.record)) {
+      rows = rows.rows || rows.data || rows.record;
+  }
+  if (!Array.isArray(rows)) rows = []; 
+
+  const q = $('#q').value.toLowerCase();
+  view = rows.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+  draw($('#lb'), view, true);
+  const ppl=new Set(view.map(r=>(r.receiver||'').trim().toLowerCase()).filter(Boolean)).size;
+  $('#lcnt').textContent='Tổng: '+view.length+' biên bản • '+ppl+' người';
+}
+let _qt;$('#q').oninput=()=>{clearTimeout(_qt);_qt=setTimeout(renderList,120)};
+$('#rl').onclick=loadList;
+
+/* nhập dữ liệu cũ */
+const HEAD='Ngày;Họ tên;Chức vụ;Phòng ban;Đơn vị;Thiết bị;Serial;Model;SL;Tình trạng;Ngày trả;Ghi chú';
+$('#tpl').onclick=()=>dl(new Blob(['\uFEFF'+HEAD+'\n15/03/2024;Nguyễn Văn A;Giáo viên;Khối Tiểu học;EMASI Nam Long;Laptop;SN12345;Dell Latitude 5440;1;Mới;;\n;;;;;Chuột;;Logitech M90;1;Tốt;;'],{type:'text/csv;charset=utf-8'}),'mau-nhap-du-lieu.csv');
+function parse(t){
+  t=t.replace(/^\uFEFF/,'').trim();if(!t)return[];
+  const l=t.split('\n')[0],d=l.includes('\t')?'\t':(l.split(';').length>=l.split(',').length?';':',');
+  const out=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==d){row.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);out.push(row);row=[];c=''}else c+=ch}
+  row.push(c);out.push(row);return out;
+}
+function build(){
+  const T=parse($('#ct').value).filter(r=>r.some(x=>x.trim()));
+  if(T.length&&/ngày|date/i.test(T[0][0]))T.shift();
+  recs=[];let cur=null;
+  T.forEach(r=>{const c=r.map(x=>(x||'').trim());
+    if(c[1]||!cur){
+      const ymd=(c[0].match(/(\d+)\D+(\d+)\D+(\d+)/)||[]).slice(1);
+      const key=ymd.length?ymd[2]+p2(ymd[1])+p2(ymd[0]):c[0].replace(/\D/g,'');
+      cur={type:'import',date:c[0],receiver:c[1],position:c[2],department:c[3],unit:c[4],devices:[],returnDate:c[10],note:c[11],deliveredBy:CFG.staffName||'',_k:key};recs.push(cur)}
+    cur.devices.push({asset:c[5],serial:c[6],model:c[7],qty:c[8]||'1',cond:c[9]});
+    if(c[10])cur.returnDate=c[10];if(c[11])cur.note=c[11];
+  });
+  recs.forEach(r=>{const d=r.devices[0]||{};r.fileName=(r.receiver+'_'+(d.asset||'').trim()+'_'+r._k).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ')+'.pdf';delete r._k});
+  draw($('#cb'),recs,false);
+  $('#cs').textContent=recs.length?recs.length+' biên bản, '+recs.reduce((a,r)=>a+r.devices.length,0)+' thiết bị':'';
+}
+$('#ct').oninput=build;
+build();
+$('#cf').onchange=async e=>{const f=e.target.files[0];if(f){$('#ct').value=await f.text();build()}};
+
+/* OCR biên bản cũ (thử nghiệm) */
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Không tải được thư viện OCR (kiểm tra mạng)'));document.head.appendChild(s)})}
+function ocrToCsvRows(text){
+  text=(text||'').replace(/\r/g,'');
+  const dm=text.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
+  const date=dm?p2(dm[1])+'/'+p2(dm[2])+'/'+(dm[3].length===2?'20'+dm[3]:dm[3]):'';
+  const ni=text.search(/NH[ẬA]N/i),sec=ni>-1?text.slice(ni):text;
+  const grab=re=>{const m=sec.match(re);return m?m[1].trim():''};
+  const receiver=grab(/(?:Họ tên|Ho ten|Full name)[^:]*:\s*([^\n]+)/i);
+  const position=grab(/(?:Chức vụ|Chuc vu|Position)[^:]*:\s*([^\n]+?)(?:\s+(?:Phòng ban|Phong ban|Department)\b|$)/i);
+  const department=grab(/(?:Phòng ban|Phong ban|Department)[^:]*:\s*([^\n]+)/i);
+  const unit=grab(/(?:Đơn vị|Don vi)[^:]*:\s*([^\n]+)/i);
+  const ti=text.search(/Thi[ếe]t b[ịi]|Asset/i),ei=text.search(/B[ằa]ng c[áa]ch k[ýy]|cam k[ếe]t|signature/i);
+  const tbl=ti>-1?text.slice(ti,ei>ti?ei:undefined):'';
+  const q=v=>(v||'').replace(/;/g,',').trim();
+  let devs=tbl.split('\n').filter(l=>l.trim()&&!/^(?:TT|No|Thiết bị)/i.test(l))
+    .map(l=>{const c=l.split(/\s{2,}|\t/).map(x=>x.trim()).filter(Boolean);
+      if(c.length>1&&/^\d+$/.test(c[0]))c.shift();
+      return{asset:q(c[0]),serial:q(c[1]),model:q(c[2]),qty:q(c[3])||'1',cond:q(c[4])}}).filter(d=>d.asset);
+  if(!devs.length)devs=[{asset:'',serial:'',model:'',qty:'',cond:''}];
+  return devs.map((d,i)=>[i===0?date:'',i===0?q(receiver):'',i===0?q(position):'',i===0?q(department):'',i===0?q(unit):'',d.asset,d.serial,d.model,d.qty,d.cond,'',''].join(';')).join('\n');
+}
+$('#ocrb').onclick=async()=>{
+  const f=$('#ocrf').files[0];if(!f)return toast('Chọn ảnh biên bản trước đã');
+  const b=$('#ocrb');b.disabled=true;$('#ocrst').textContent='Đang tải công cụ OCR…';
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    $('#ocrst').textContent='Đang nhận diện chữ (10–40 giây)…';
+    const worker=await Tesseract.createWorker(['vie','eng']);
+    const{data:{text}}=await worker.recognize(f);
+    await worker.terminate();
+    const block=ocrToCsvRows(text);
+    
+    // Đổ dữ liệu sang form Lập biên bản và chuyển tab
+    const r_parsed = parse(block).filter(r=>r.some(x=>x.trim()));
+    if(r_parsed.length){
+        resetForm();
+        const c = r_parsed[0];
+        $('#date').value = c[0] || '';
+        $('#rn').value = c[1] || '';
+        $('#rname').textContent = c[1] || '';
+        if($('#rname_ret')) $('#rname_ret').textContent = c[1] || '';
+        $('#pos').value = c[2] || '';
+        $('#dep').value = c[3] || '';
+        $('#unit').value = c[4] || '';
+        if(c[10]) $('#rdate').value = c[10];
+        if(c[11]) $('#note').value = c[11];
+        
+        tb.innerHTML = '';
+        r_parsed.forEach(row => {
+            addRow({asset: row[5], serial: row[6], model: row[7], qty: row[8], cond: row[9]});
+        });
+    }
+    
+    $('#ocrf').value='';
+    toast('Đã quét xong – vui lòng kiểm tra lại dữ liệu trên form.',6000);
+    go('f'); // Lệnh tự động chuyển sang tab Lập biên bản
+  }catch(e){toast('OCR lỗi: '+e.message,6000)}
+  $('#ocrst').textContent='';b.disabled=false;
+};
+const GEMINI_PROMPT=`Đây là ảnh chụp/scan một "Biên bản bàn giao thiết bị". Đọc kỹ toàn bộ nội dung và trích xuất đúng các trường sau, trả về JSON:
+- date: ngày lập biên bản (DD/MM/YYYY)
+- deliveredBy: họ tên người giao (BÊN GIAO / IT)
+- receiver: họ tên người nhận (BÊN NHẬN)
+- position: chức vụ người nhận
+- department: phòng ban
+- unit: đơn vị
+- devices: DANH SÁCH thiết bị (asset, serial, model, qty, cond)
+- returnDate: ngày trả thiết bị
+- note: ghi chú
+- signatureBox: tọa độ hộp [ymin, xmin, ymax, xmax] bọc TOÀN BỘ chữ ký của "NHÂN VIÊN MƯỢN".
+- itSignatureBox: tọa độ hộp [ymin, xmin, ymax, xmax] bọc TOÀN BỘ chữ ký của "IT PHỤ TRÁCH BÀN GIAO".
+QUAN TRỌNG CHO CẢ 2 Ô CHỮ KÝ:
+1. BẮT BUỘC khoanh RỘNG VÀ BAO TRỌN 100% các nét móc, nét xước của chữ ký tay, tuyệt đối không để lẹm hay đứt mép.
+2. Nếu nét chữ ký quẹt dính vào chữ in ("AUTHORIZED", "THE EMPLOYEE") hoặc quẹt xuống Họ tên, HÃY ƯU TIÊN MỞ RỘNG KHUNG để lấy trọn nét mực (chấp nhận khoanh dính chữ in). KHÔNG ĐƯỢC bóp nhỏ khung.`;
+const GEMINI_SCHEMA={type:'OBJECT',properties:{
+  date:{type:'STRING'},deliveredBy:{type:'STRING'},receiver:{type:'STRING'},position:{type:'STRING'},department:{type:'STRING'},unit:{type:'STRING'},
+  devices:{type:'ARRAY',items:{type:'OBJECT',properties:{asset:{type:'STRING'},serial:{type:'STRING'},model:{type:'STRING'},qty:{type:'STRING'},cond:{type:'STRING'}},required:['asset']}},
+  returnDate:{type:'STRING'},note:{type:'STRING'},
+  signatureBox:{type:'OBJECT',properties:{found:{type:'BOOLEAN'},box_2d:{type:'ARRAY',items:{type:'NUMBER'}}},required:['found']},
+  itSignatureBox:{type:'OBJECT',properties:{found:{type:'BOOLEAN'},box_2d:{type:'ARRAY',items:{type:'NUMBER'}}},required:['found']}
+},required:['receiver','devices']};
+function cropRegion(file,box){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const W=img.naturalWidth,H=img.naturalHeight;
+        let[ymin,xmin,ymax,xmax]=box.map(Number);
+        
+        // Mở rộng lề nhè nhẹ (khoảng 1.5% ảnh) ra 4 hướng để chống đứt nét, không mở quá to
+        ymin = Math.max(0, ymin - 15); 
+        ymax = Math.min(1000, ymax + 15); 
+        xmin = Math.max(0, xmin - 15); 
+        xmax = Math.min(1000, xmax + 15); 
+
+        const sx=Math.round(xmin/1000*W),sy=Math.round(ymin/1000*H);
+        const sw=Math.max(1,Math.round((xmax-xmin)/1000*W)),sh=Math.max(1,Math.round((ymax-ymin)/1000*H));
+        const c=document.createElement('canvas');c.width=sw;c.height=sh;
+        const ctx=c.getContext('2d');
+        ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+        
+        // Thuật toán tách nền tự động, bảo toàn độ đậm của mực
+        const imgData=ctx.getImageData(0,0,sw,sh), d=imgData.data;
+        let total = 0;
+        for(let i=0;i<d.length;i+=4) {
+           total += (d[i]*299 + d[i+1]*587 + d[i+2]*114)/1000;
+        }
+        const avg = total / (sw*sh);
+        const inkThreshold = avg * 0.90; // Nhận diện mực dựa trên 90% độ sáng trung bình
+
+        for(let i=0;i<d.length;i+=4){
+          const gray = (d[i]*299 + d[i+1]*587 + d[i+2]*114)/1000;
+          if (gray > inkThreshold) { 
+             d[i+3] = 0; // Xóa nền giấy xám thành trong suốt
+          } else { 
+             const intensity = (inkThreshold - gray) / inkThreshold; 
+             d[i]=d[i+1]=d[i+2]= 10; // Chuyển nét bút bi thành màu đen đặc
+             d[i+3]= Math.min(255, intensity * 255 * 2.5); // Tô đậm nét, không đứt hạt
+          }
+        }
+        ctx.putImageData(imgData,0,0);
+        resolve(c.toDataURL('image/png'));
+      }catch(e){resolve('')}
+    };
+    img.onerror=()=>resolve('');
+    img.src=URL.createObjectURL(file);
+  });
+}
+function recordToCsvRows(rec){
+  const q=v=>String(v||'').replace(/;/g,',').trim();
+  let devs=Array.isArray(rec.devices)&&rec.devices.length?rec.devices:[{}];
+  return devs.map((d,i)=>[i===0?q(rec.date):'',i===0?q(rec.receiver):'',i===0?q(rec.position):'',i===0?q(rec.department):'',i===0?q(rec.unit):'',
+    q(d.asset),q(d.serial),q(d.model),q(d.qty)||'1',q(d.cond),i===0?q(rec.returnDate):'',i===0?q(rec.note):''].join(';')).join('\n');
+}
+$('#aib').onclick=async()=>{
+  const f=$('#aif').files[0];if(!f)return toast('Chọn ảnh biên bản trước đã');
+  const btn=$('#aib');btn.disabled=true;$('#aist').textContent='Gemini đang đọc ảnh…';
+  try{
+    const data=await b64(f);
+    const body={contents:[{parts:[{text:GEMINI_PROMPT},{inlineData:{mimeType:f.type||'image/jpeg',data}}]}],
+      generationConfig:{responseMimeType:'application/json',responseSchema:GEMINI_SCHEMA}};
+    
+    let modelName = $('#ai_model') ? $('#ai_model').value : 'gemini-2.5-flash';
+    let r = await fetch('/api/gemini/'+modelName,{
+      method:'POST',headers:{'Content-Type':'application/json','x-key':KEY},body:JSON.stringify(body)});
+    
+    // Cơ chế Fallback: Nếu model hiện tại bị quá tải (503) hoặc hết hạn mức (429), tự động gọi lại bằng 3.5 Flash-lite
+    if(!r.ok && (r.status === 503 || r.status === 429) && modelName !== 'gemini-2.5-flash') {
+      $('#aist').textContent='Mạng bận, tự động nhảy sang Gemini 3.5 Flash-lite...';
+      modelName = 'gemini-3.5-flash-lite';
+      r = await fetch('/api/gemini/'+modelName,{
+        method:'POST',headers:{'Content-Type':'application/json','x-key':KEY},body:JSON.stringify(body)});
+    }
+
+    if(!r.ok){
+      const t=await r.text().catch(()=>'');
+      // Đổi cảnh báo rành mạch cho lỗi 401 khi chưa bấm nút Admin đăng nhập
+      if(r.status===401) throw new Error('CHƯA ĐĂNG NHẬP! Bạn cần bấm nút Admin (góc trên phải) và nhập mật khẩu trước khi quét AI.');
+      if(r.status===501) throw new Error('Server chưa có Gemini key – vào Quản lý dữ liệu > Gemini để nhập');
+      if(r.status===403) throw new Error('Google từ chối key/project này (403). Vào Quản lý dữ liệu > Gemini, đổi key rồi bấm Kiểm tra.');
+      throw new Error('Máy chủ Gemini trả về '+r.status+(t?' – '+t.slice(0,150):''))
+    }
+    const j=await r.json();
+    const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
+    if(!txt)throw new Error('Không nhận được nội dung (ảnh có thể bị mờ hoặc bị chặn)');
+    const rec=JSON.parse(txt);
+    
+    // BƯỚC QUAN TRỌNG: Phải chuyển tab TRƯỚC để bảng vẽ hiện lên (có kích thước thực) 
+    resetForm();
+    go('f'); 
+    
+    $('#date').value = rec.date || '';
+    
+    if (rec.deliveredBy) {
+       let foundIdx = -1;
+       if (CFG.itList) {
+          const scanName = rec.deliveredBy.toLowerCase().trim();
+          foundIdx = CFG.itList.findIndex(it => it.name.toLowerCase().trim() === scanName);
+       }
+       if (foundIdx > -1) {
+          CFG.activeIt = foundIdx;
+          applyCfg(); 
+       } else {
+          $('#gn').value = rec.deliveredBy;
+          $('#gname').textContent = rec.deliveredBy;
+          const sb_it = rec.itSignatureBox;
+          if (sb_it && sb_it.found && Array.isArray(sb_it.box_2d) && sb_it.box_2d.length === 4) {
+             const crop_it = await cropRegion(f, sb_it.box_2d);
+             if (crop_it) setImg($('#gsig'), crop_it);
+          } else { setImg($('#gsig'), ''); }
+       }
+    }
+    $('#rn').value = rec.receiver || '';
+    $('#rname').textContent = rec.receiver || '';
+    if($('#rname_ret')) $('#rname_ret').textContent = rec.receiver || '';
+    $('#pos').value = rec.position || '';
+    $('#dep').value = rec.department || '';
+    $('#unit').value = rec.unit || '';
+    if(rec.returnDate) $('#rdate').value = rec.returnDate;
+    if(rec.note) $('#note').value = rec.note;
+    
+    tb.innerHTML = '';
+    const devs = Array.isArray(rec.devices) && rec.devices.length ? rec.devices : [{}];
+    devs.forEach(d => addRow(d));
+    
+    let sigMsg='';
+    const sb=rec.signatureBox;
+    if(sb&&sb.found&&Array.isArray(sb.box_2d)&&sb.box_2d.length===4){
+      const crop=await cropRegion(f,sb.box_2d);
+      if(crop){
+        await pd.stamp(crop); 
+        sigMsg=' AI đã cắt và dán chữ ký thành công.';
+      }
+    }
+    
+    $('#aif').value='';
+    toast('Gemini đã đọc xong – vui lòng kiểm tra và chỉnh sửa trước khi Lưu.'+sigMsg, 7000);
+    
+  }catch(e){toast('Lỗi AI: '+e.message,7000)}
+  $('#aist').textContent='';btn.disabled=false;
+};
+
+$('#ci').onclick=async()=>{
+  if(!recs.length)return toast('Chưa có dữ liệu để nhập');
+  if(!confirm('Nhập '+recs.length+' biên bản vào hệ thống? Mỗi biên bản sẽ được lưu vào danh sách và xuất 1 file PDF.'))return;
+  const btn=$('#ci');btn.disabled=true;go('f');
+  const done=[];let fail=0,fw=false;
+  for(let i=0;i<recs.length;i++){
+    const r=recs[i];btn.textContent='Đang tạo PDF '+(i+1)+'/'+recs.length+'…';
+    try{
+      const hadSig=await fillPaperFromRecord(r);
+      const blob=await capturePdf();
+      const full={type:'import',fileName:r.fileName,refFile:'',date:r.date||'',returnDate:r.returnDate||'',note:r.note||'',deliveredBy:$('#gn').value,receiver:r.receiver||'',position:r.position||'',department:r.department||'',unit:r.unit||'',devices:r.devices||[],createdAt:new Date().toISOString(),sigR:hadSig?sigBank[sigKey(r.date,r.receiver)]:'',sigReturn:''};
+      const j=await post({...full,pdfBase64:await b64(blob)});
+      if(j.forwarded)fw=true;else dl(blob,r.fileName);
+      done.push(full);
+    }catch(e){fail++}
+  }
+  applyCfg();resetForm();go('i');
+  btn.disabled=false;btn.textContent='Nhập vào hệ thống';
+  toast(done.length+'/'+recs.length+' biên bản đã xuất PDF'+(fw?' và gửi lên SharePoint':' (PDF tải về máy)')+(fail?' – '+fail+' bị lỗi':''),7000);
+  if(done.length){$('#ct').value='';build()}
+};
+
+/* khởi động */
+loadCfg().then(()=>{let role='';try{role=sessionStorage.getItem('role')||''}catch(e){}if(KEY&&role)setRole(role)});
+</script>
+</body></html>

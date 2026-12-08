@@ -1,0 +1,176 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý dữ liệu – EMASI</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8ff;--card:#fff;--line:#e3ebf7;--ink:#1e293b;--mute:#64748b;--pri:#2a5cc0;--soft:#e8f0fe;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;margin-right:auto}header a{color:var(--pri);text-decoration:none}
+main{max-width:1280px;margin:18px auto;padding:0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font:inherit;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--soft);color:var(--pri);font-weight:600}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}.btn.g{background:var(--soft);color:var(--pri)}.btn.r{background:#fee2e2;color:var(--red)}
+.btn.s{padding:2px 9px;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+input:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.bar input[type=search]{flex:1;min-width:200px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f3f7fe;color:#475569;font-weight:600;white-space:nowrap}
+.mute{color:var(--mute)}.hide{display:none!important}
+#lock{max-width:340px;margin:12vh auto}#lock .card{display:grid;gap:10px}
+dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(15,23,42,.4)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:10px;display:none}
+img.sig{height:44px;border:1px solid var(--line);border-radius:6px;background:#fff}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+</style></head><body>
+<div id="lock"><div class="card"><h2 style="margin:0">Quản lý dữ liệu</h2><p class="mute" style="margin:0">Nhập mật khẩu Admin để mở.</p>
+<input id="pw" type="password" placeholder="Mật khẩu Admin" autocomplete="current-password"><button class="btn" id="go">Đăng nhập</button><a href="/" class="mute">← Về trang biên bản</a></div></div>
+
+<div id="app" class="hide">
+<header><h1>Quản lý dữ liệu</h1><a href="/">Trang biên bản</a><button class="btn g s" id="out">Đăng xuất</button></header>
+<main>
+<div class="tabs"><button class="on" data-t="r">Biên bản</button><button data-t="it">Nhân viên IT</button><button data-t="bk">Bản sao lưu</button><button data-t="ai">Gemini</button></div>
+
+<section id="r" class="card">
+<div class="bar"><input type="search" id="q" placeholder="Tìm theo tên, thiết bị, serial, đơn vị…"><button class="btn" id="add">Thêm biên bản</button>
+<button class="btn g" id="ejson">Xuất JSON</button><button class="btn g" id="ecsv">Xuất CSV</button><button class="btn g" id="ijson">Nhập JSON</button><input type="file" id="ifile" accept=".json" class="hide"></div>
+<p class="mute" id="cnt"></p>
+<div class="wrap"><table><thead><tr><th>Ngày</th><th>Họ tên</th><th>Chức vụ</th><th>Phòng ban</th><th>Đơn vị</th><th>Thiết bị</th><th>Serial</th><th>Model</th><th>SL</th><th>Tình trạng</th><th>Ngày trả</th><th>Ghi chú</th><th></th></tr></thead><tbody id="rb"></tbody></table></div></section>
+
+<section id="it" class="card hide"><p class="mute" style="margin-top:0">Danh sách người lập biên bản và chữ ký đã lưu.</p>
+<div class="bar"><button class="btn g" id="iit">Nhập từ file cấu hình cũ</button><input type="file" id="iitf" accept=".json" class="hide"><span class="mute">Chọn config.json cũ, bản sao lưu cfg_*.json hoặc nội dung bin JSONBin đã lưu thành .json</span></div>
+<div class="wrap"><table><thead><tr><th>Tên</th><th>Chữ ký</th><th></th></tr></thead><tbody id="itb"></tbody></table></div></section>
+
+<section id="bk" class="card hide"><p class="mute" style="margin-top:0">Server tự lưu bản sao trước mỗi lần sửa/xóa và mỗi ngày một bản khi có biên bản mới (giữ 30 bản gần nhất mỗi loại). Tải về rồi dùng “Nhập JSON” để khôi phục danh sách biên bản.</p>
+<div class="wrap"><table><thead><tr><th>Tên file</th><th>Dung lượng</th><th></th></tr></thead><tbody id="bkb"></tbody></table></div></section>
+<section id="ai" class="card hide"><p class="mute" style="margin-top:0">Key Gemini dùng cho nút “Quét AI”. Key lưu trên server (thư mục data), không gửi xuống trình duyệt người dùng.</p>
+<p id="aist"></p>
+<div class="bar"><input type="password" id="aik" placeholder="Dán Gemini API key mới" autocomplete="off" style="flex:1;min-width:240px"><button class="btn" id="ais">Lưu key</button><button class="btn r" id="aid">Xóa key đã lưu</button><button class="btn g" id="ait">Kiểm tra key</button></div>
+<pre id="aio" class="mute" style="white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px"></pre>
+<p class="mute">Nếu “Kiểm tra” trả về 403 PERMISSION_DENIED thì Google đang chặn project của key đó: hãy tạo key ở project/tài khoản Google khác. Xóa key đã lưu = quay về key trong file .env (nếu có).</p></section>
+</main></div>
+
+<dialog id="dlg"><h3 style="margin-top:0" id="dt">Biên bản</h3>
+<div class="g2" id="df"></div>
+<h4 style="margin:14px 0 6px">Thiết bị</h4>
+<div class="wrap"><table><thead><tr><th>Thiết bị</th><th>Serial</th><th>Model</th><th style="width:60px">SL</th><th>Tình trạng</th><th></th></tr></thead><tbody id="dv"></tbody></table></div>
+<button class="btn g s" id="adv" style="margin-top:8px">Thêm thiết bị</button>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn g" id="dc">Hủy</button><button class="btn" id="ds">Lưu thay đổi</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let KEY='',rows=[],cfg={},cur=-1;
+try{KEY=sessionStorage.getItem('dbk')||sessionStorage.getItem('k')||''}catch(e){}
+const toast=(m,ms=3500)=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms)};
+const api=(p,o={})=>fetch(p,{...o,headers:{'Content-Type':'application/json','x-key':KEY,...(o.headers||{})}});
+
+async function login(k){
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})});
+  if(r.status===429)return toast('Nhập sai quá nhiều lần, thử lại sau ít phút');
+  const j=r.ok?await r.json():{};
+  if(j.role!=='admin')return toast(r.ok?'Tài khoản này không có quyền Admin':'Sai mật khẩu');
+  KEY=k;try{sessionStorage.setItem('dbk',k)}catch(e){}
+  $('#lock').classList.add('hide');$('#app').classList.remove('hide');loadAll();
+}
+$('#go').onclick=()=>login($('#pw').value);$('#pw').onkeydown=e=>{if(e.key==='Enter')login(e.target.value)};
+$('#out').onclick=()=>{KEY='';try{sessionStorage.removeItem('dbk')}catch(e){};location.reload()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['r','it','bk','ai'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='bk')loadBk();if(b.dataset.t==='ai')loadAi()});
+
+async function loadAll(){
+  try{
+    const [a,b]=await Promise.all([api('/api/list'),fetch('/api/cfg')]);
+    if(!a.ok)throw new Error('list '+a.status);
+    let d=(await a.json()).record;while(d&&!Array.isArray(d)&&(d.rows||d.record))d=d.rows||d.record;rows=Array.isArray(d)?d:[];
+    cfg=(await b.json()).record||{};
+  }catch(e){toast('Không tải được dữ liệu: '+e.message,6000)}
+  drawRows();drawIt();
+}
+async function saveList(){const r=await api('/api/list',{method:'PUT',body:JSON.stringify({rows})});if(!r.ok){toast('Lưu thất bại ('+r.status+')',6000);return false}toast('Đã lưu');return true}
+async function saveCfg(){const r=await api('/api/cfg',{method:'PUT',body:JSON.stringify(cfg)});if(!r.ok){toast('Lưu thất bại ('+r.status+')',6000);return false}toast('Đã lưu');return true}
+
+/* biên bản */
+const _hay=new WeakMap();
+function hay(r){let h=_hay.get(r);if(h===undefined){const{sigG,sigR,sigReturn,pdfBase64,...rest}=r;h=JSON.stringify(rest).toLowerCase();_hay.set(r,h)}return h}
+function drawRows(){
+  const q=$('#q').value.toLowerCase(),idx=rows.map((r,i)=>i).filter(i=>hay(rows[i]).includes(q));
+  $('#cnt').textContent=idx.length+' / '+rows.length+' biên bản';
+  $('#rb').innerHTML=idx.length?idx.map(i=>{const r=rows[i],dv=Array.isArray(r.devices)&&r.devices.length?r.devices:(typeof r.devices==='string'&&r.devices?[{asset:r.devices}]:[{}]),n=dv.length,rs=n>1?' rowspan="'+n+'"':'';
+    return dv.map((x,j)=>'<tr>'+(j?'':'<td'+rs+'>'+esc(r.date)+'</td><td'+rs+'><b>'+esc(r.receiver)+'</b></td><td'+rs+'>'+esc(r.position)+'</td><td'+rs+'>'+esc(r.department)+'</td><td'+rs+'>'+esc(r.unit)+'</td>')
+      +'<td>'+esc(x.asset)+'</td><td>'+esc(x.serial)+'</td><td>'+esc(x.model)+'</td><td>'+esc(x.qty||'1')+'</td><td>'+esc(x.cond)+'</td>'
+      +(j?'':'<td'+rs+'>'+esc(r.returnDate)+'</td><td'+rs+'>'+esc(r.note)+'</td><td'+rs+' style="white-space:nowrap"><button class="btn g s" data-e="'+i+'">Sửa</button> <button class="btn r s" data-d="'+i+'">Xóa</button></td>')+'</tr>').join('')}).join('')
+    :'<tr><td colspan="13" class="mute">Chưa có dữ liệu.</td></tr>';
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(+b.dataset.e));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.d;if(!confirm('Xóa biên bản của '+(rows[i].receiver||'')+'?'))return;const o=rows.splice(i,1);if(!await saveList())rows.splice(i,0,...o);drawRows()});
+}
+let _qt;$('#q').oninput=()=>{clearTimeout(_qt);_qt=setTimeout(drawRows,120)};
+const F=[['date','Ngày'],['receiver','Họ tên'],['position','Chức vụ'],['department','Phòng ban'],['unit','Đơn vị'],['returnDate','Ngày trả'],['note','Ghi chú'],['deliveredBy','Người lập biên bản']];
+function devRow(d={}){const tr=document.createElement('tr');
+  tr.innerHTML=['asset','serial','model','qty','cond'].map(k=>'<td><input data-k="'+k+'" value="'+esc(k==='qty'?d.qty||'1':d[k])+'"></td>').join('')+'<td><button class="btn r s" type="button">×</button></td>';
+  tr.querySelector('button').onclick=()=>tr.remove();$('#dv').appendChild(tr)}
+const devList=r=>Array.isArray(r.devices)&&r.devices.length?r.devices:(typeof r.devices==='string'&&r.devices.trim()?[{asset:r.devices.trim()}]:[]);
+function edit(i){cur=i;const r=i<0?{}:rows[i];$('#dt').textContent=i<0?'Thêm biên bản':'Sửa biên bản';
+  $('#df').innerHTML=F.map(([k,l])=>'<label>'+l+'<input data-f="'+k+'" value="'+esc(r[k])+'"></label>').join('');
+  $('#dv').innerHTML='';const dvl=devList(r);(dvl.length?dvl:[{}]).forEach(devRow);$('#dlg').showModal()}
+$('#add').onclick=()=>edit(-1);$('#adv').onclick=()=>devRow();$('#dc').onclick=()=>$('#dlg').close();
+$('#ds').onclick=async()=>{
+  const r=cur<0?{type:'import',createdAt:new Date().toISOString()}:{...rows[cur]};
+  document.querySelectorAll('[data-f]').forEach(i=>r[i.dataset.f]=i.value.trim());
+  r.devices=[...$('#dv').rows].map(tr=>{const o={};tr.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o}).filter(d=>d.asset||d.serial||d.model);
+  if(!r.receiver)return toast('Cần nhập họ tên người nhận');
+  const old=cur<0?null:rows[cur];if(cur<0)rows.unshift(r);else rows[cur]=r;
+  if(!await saveList()){if(cur<0)rows.shift();else rows[cur]=old;return}
+  $('#dlg').close();drawRows()};
+
+/* xuất / nhập */
+const dl=(b,f)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.click();URL.revokeObjectURL(a.href)};
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('#ejson').onclick=()=>dl(new Blob([JSON.stringify(rows,null,1)],{type:'application/json'}),'bien-ban_'+stamp()+'.json');
+$('#ecsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=['Ngày;Họ tên;Chức vụ;Phòng ban;Đơn vị;Thiết bị;Serial;Model;SL;Tình trạng;Ngày trả;Ghi chú'];
+  rows.forEach(r=>(r.devices&&r.devices.length?r.devices:[{}]).forEach((d,j)=>L.push([j?'':r.date,j?'':r.receiver,j?'':r.position,j?'':r.department,j?'':r.unit,d.asset,d.serial,d.model,d.qty||'1',d.cond,j?'':r.returnDate,j?'':r.note].map(q).join(';'))));
+  dl(new Blob(['\uFEFF'+L.join('\n')],{type:'text/csv;charset=utf-8'}),'bien-ban_'+stamp()+'.csv')};
+$('#ijson').onclick=()=>$('#ifile').click();
+$('#ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{let d=JSON.parse(await f.text());if(!Array.isArray(d))d=d.rows||d.record||[];if(!Array.isArray(d)||!d.length)throw 0;
+    const rep=confirm('File có '+d.length+' biên bản.\nOK = THAY THẾ toàn bộ dữ liệu hiện tại\nHủy = GỘP thêm vào dữ liệu hiện tại');
+    const old=rows;rows=rep?d:[...d,...rows];if(!await saveList())rows=old;drawRows()}catch(x){toast('File không hợp lệ')}};
+
+/* IT */
+function drawIt(){const l=cfg.itList||[];
+  $('#itb').innerHTML=l.length?l.map((x,i)=>'<tr><td><input data-n="'+i+'" value="'+esc(x.name)+'"></td><td>'+(x.sig?'<img class="sig" src="'+esc(x.sig)+'" alt="">':'<span class="mute">chưa có</span>')+'</td><td style="white-space:nowrap"><button class="btn g s" data-sn="'+i+'">Lưu tên</button> <button class="btn r s" data-sd="'+i+'">Xóa</button></td></tr>').join(''):'<tr><td colspan="3" class="mute">Chưa có nhân viên IT.</td></tr>';
+  document.querySelectorAll('[data-sn]').forEach(b=>b.onclick=async()=>{cfg.itList[+b.dataset.sn].name=document.querySelector('[data-n="'+b.dataset.sn+'"]').value.trim();await saveCfg()});
+  document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.sd;if(!confirm('Xóa '+cfg.itList[i].name+'?'))return;const o=cfg.itList.splice(i,1);cfg.activeIt=0;if(!await saveCfg())cfg.itList.splice(i,0,...o);drawIt()})}
+
+$('#iit').onclick=()=>$('#iitf').click();
+$('#iitf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    let d=JSON.parse(await f.text());while(d&&!d.itList&&d.record)d=d.record;
+    let l=Array.isArray(d.itList)?d.itList:(d.staffName?[{name:d.staffName,sig:d.staffSig||''}]:[]);
+    l=l.filter(x=>x&&x.name);if(!l.length)throw 0;
+    const rep=confirm('Tìm thấy '+l.length+' nhân viên IT trong file.\nOK = THAY THẾ toàn bộ danh sách IT hiện tại\nHủy = GỘP (chỉ thêm người chưa có tên trong danh sách)');
+    const old=JSON.stringify(cfg.itList||[]);
+    if(rep)cfg.itList=l;else{const have=new Set((cfg.itList||[]).map(x=>x.name.trim().toLowerCase()));cfg.itList=[...(cfg.itList||[]).filter(x=>x.name&&!x.name.startsWith('Chưa có dữ liệu')),...l.filter(x=>!have.has(x.name.trim().toLowerCase()))]}
+    cfg.activeIt=0;
+    if(!await saveCfg())cfg.itList=JSON.parse(old);drawIt();
+  }catch(x){toast('File không có danh sách IT hợp lệ')}};
+
+/* Gemini */
+async function loadAi(){const r=await api('/api/admin/gemini');if(!r.ok)return;const j=await r.json();
+  $('#aist').innerHTML=j.configured?'Đang dùng key <b>'+esc(j.tail)+'</b> (nguồn: '+esc(j.source)+')':'<b>Chưa có key Gemini.</b>'}
+$('#ais').onclick=async()=>{const k=$('#aik').value.trim();if(!k)return toast('Dán key vào ô trước');
+  const r=await api('/api/admin/gemini',{method:'PUT',body:JSON.stringify({key:k})});
+  if(!r.ok)return toast('Key không hợp lệ');$('#aik').value='';toast('Đã lưu key');loadAi();$('#aio').textContent='Bấm “Kiểm tra key” để thử.'};
+$('#aid').onclick=async()=>{if(!confirm('Xóa key Gemini đã lưu trên server?'))return;await api('/api/admin/gemini',{method:'PUT',body:JSON.stringify({key:''})});toast('Đã xóa');loadAi()};
+$('#ait').onclick=async()=>{$('#aio').textContent='Đang kiểm tra…';
+  try{const j=await(await api('/api/admin/gemini/test',{method:'POST',body:'{}'})).json();
+    $('#aio').textContent=(j.ok?'✔ Key dùng được (HTTP '+j.status+').':'✘ Lỗi (HTTP '+j.status+')')+'\n'+j.body}catch(e){$('#aio').textContent='Lỗi: '+e.message}};
+
+/* sao lưu */
+async function loadBk(){const r=await api('/api/backups');if(!r.ok)return;const l=await r.json();
+  $('#bkb').innerHTML=l.length?l.map(f=>'<tr><td>'+esc(f.name)+'</td><td>'+Math.round(f.size/1024)+' KB</td><td><button class="btn g s" data-b="'+esc(f.name)+'">Tải về</button></td></tr>').join(''):'<tr><td colspan="3" class="mute">Chưa có bản sao lưu.</td></tr>';
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const r=await api('/api/backups/'+b.dataset.b);dl(await r.blob(),b.dataset.b)})}
+
+if(KEY)login(KEY);
+</script></body></html>
